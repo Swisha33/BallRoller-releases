@@ -22,3 +22,12 @@ and `update.json` in the release are only for that.
 ## Licences
 
 See [THIRD_PARTY.md](THIRD_PARTY.md) for the engine, the Vita port and the font.
+
+## Leaderboards
+
+The world leaderboards of the game live in this repository, on the branch
+[`scores`](../../tree/scores): one small file per track and one per run.
+The game sends a new best time here by itself; the job in
+`.github/workflows/scores.yml` checks it (`scores/process.py`) and puts it on
+the board about a minute later. Issues titled "run ..." are such runs and
+close by themselves. For a bug report or an idea, open a normal issue.

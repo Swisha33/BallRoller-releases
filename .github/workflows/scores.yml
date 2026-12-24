@@ -1,0 +1,63 @@
+# Leaderboards of BallRoller. A game sends a run as an issue ("run ..."); this
+# job checks the open ones and writes the boards to the branch "scores".
+name: Scores
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+# one at a time; a waiting run takes every issue that is open by then
+concurrency:
+  group: scores
+  cancel-in-progress: false
+
+jobs:
+  scores:
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.issue.title, 'run ') && github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the scores branch
+        run: |
+          if git fetch --depth 1 origin scores 2>/dev/null; then
+            git worktree add data FETCH_HEAD
+            git -C data checkout -B scores
+          else
+            git worktree add --detach data
+            git -C data checkout --orphan scores
+            git -C data rm -rfq .
+          fi
+      - name: Check the runs
+        run: |
+          gh api "repos/$REPO/issues?state=open&creator=${{ github.repository_owner }}&per_page=100&sort=created&direction=asc" > issues.json
+          curl -sfL "https://github.com/$REPO/releases/download/latest/score_facts.json" -o facts.json || echo '{}' > facts.json
+          python3 scores/process.py --data data --issues issues.json --facts facts.json --owner "${{ github.repository_owner }}" > result.json
+          python3 -c "import json; r = json.load(open('result.json')); print(len(r), 'runs,', sum(1 for x in r if not x['ok']), 'refused')"
+      - name: Save the boards
+        run: |
+          cd data
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name="scores" -c user.email="scores@users.noreply.github.com" commit -qm "Scores"
+            git push origin scores
+          fi
+      - name: Close the issues
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          for r in json.load(open("result.json")):
+              args = ["gh", "api", "-X", "PATCH", "repos/%s/issues/%d" % (os.environ["REPO"], r["number"]),
+                      "-f", "state=closed", "-f", "state_reason=" + ("completed" if r["ok"] else "not_planned")]
+              if not r["ok"]:
+                  args += ["-f", "title=refused: " + r["note"]]
+              subprocess.run(args, check=False, stdout=subprocess.DEVNULL)
+          PY
