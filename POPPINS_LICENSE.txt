@@ -1,0 +1,8 @@
+Poppins
+Copyright 2014-2019 Indian Type Foundry (info@indiantypefoundry.com)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is available at: https://openfontlicense.org
+
+You may use, bundle and redistribute the font with this game. You may not sell
+the font file on its own. If you modify the font, it must not be called "Poppins".
