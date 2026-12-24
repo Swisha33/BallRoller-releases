@@ -136,7 +136,7 @@ def process(issues, data_dir, facts, owner="", now=None):
             if len(body) > MAX_BODY:
                 raise Bad("too big")
             try:
-                run = json.loads(body)
+                run = json.JSONDecoder().raw_decode(body.lstrip())[0]    # text after the run is ignored
             except ValueError:
                 raise Bad("not JSON")
             odd = check(run, facts)
