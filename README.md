@@ -30,4 +30,5 @@ The world leaderboards of the game live in this repository, on the branch
 The game sends a new best time here by itself; the job in
 `.github/workflows/scores.yml` checks it (`scores/process.py`) and puts it on
 the board about a minute later. Issues titled "run ..." are such runs and
-close by themselves. For a bug report or an idea, open a normal issue.
+close by themselves. Tracks that players share from the
+track editor arrive the same way ("track ...") and are stored in `tracks/` on that branch. For a bug report or an idea, open a normal issue.

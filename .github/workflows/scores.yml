@@ -1,5 +1,6 @@
-# Leaderboards of BallRoller. A game sends a run as an issue ("run ..."); this
-# job checks the open ones and writes the boards to the branch "scores".
+# Leaderboards and shared tracks of BallRoller. A game sends a run or a track
+# as an issue ("run ...", "track ..."); this job checks the open ones and
+# writes the boards and tracks to the branch "scores".
 name: Scores
 
 on:
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   scores:
-    if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.issue.title, 'run ') && github.event.issue.user.login == github.repository_owner)
+    if: github.event_name == 'workflow_dispatch' || ((startsWith(github.event.issue.title, 'run ') || startsWith(github.event.issue.title, 'track ') || startsWith(github.event.issue.title, 'untrack ')) && github.event.issue.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
